@@ -331,8 +331,9 @@ export function App() {
           <p className="home-kicker">START YOUR SCHOOL WORKSPACE</p>
           <h1>Create your school account.</h1>
           <p>
-            Add your school details and verify your phone by SMS. Your 14-day trial starts after
-            verification. Then set up packages, instructors and vehicles.
+            Add your school details and verify your phone by SMS. This is a free pilot—no card is
+            required. We will announce paid terms before charging and will not turn on automatic
+            billing. Then set up packages, instructors and vehicles.
           </p>
           <OwnerRegistrationForm
             onSuccess={(verification) => {

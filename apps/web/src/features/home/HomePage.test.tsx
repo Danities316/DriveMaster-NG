@@ -54,4 +54,24 @@ describe("home page", () => {
       "#platform-admin"
     );
   });
+  it("explains the free pilot and offers human setup support", () => {
+    render(<HomePage onSignIn={() => {}} />);
+    expect(screen.getAllByText(/free pilot/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/no payment required to start/i)).toBeInTheDocument();
+    expect(screen.getByText(/announce paid plans clearly before charging/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "We’ll help you get started." })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Request setup help/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("mailto:support@drivemaster.ng")
+    );
+  });
+  it("makes the pilot CTA and fuel review example immediately understandable", () => {
+    render(<HomePage onSignIn={() => {}} />);
+    expect(screen.getByRole("button", { name: /Start Free Pilot/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "School Sign In" })).toBeVisible();
+    expect(screen.getByText("12 L/100 km")).toBeInTheDocument();
+    expect(screen.getByText("15 L/100 km")).toBeInTheDocument();
+    expect(screen.getByText("+3 L/100 km")).toBeInTheDocument();
+    expect(screen.getByText(/prompt for review, not proof of misuse/i)).toBeInTheDocument();
+  });
 });

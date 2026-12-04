@@ -2,6 +2,9 @@ import { useState, type FormEvent } from "react";
 import type { OwnerVerificationStatus } from "@drivemaster/shared";
 import { AuthError, registerOwner } from "../lib/auth";
 
+const supportEmail =
+  (import.meta.env["VITE_SUPPORT_EMAIL"] as string | undefined) ?? "support@drivemaster.ng";
+
 export function OwnerRegistrationForm({
   onSuccess
 }: {
@@ -132,6 +135,21 @@ export function OwnerRegistrationForm({
           I agree that DriveMaster may store these details to create and operate my school account.
         </span>
       </label>
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+        <strong className="block text-slate-900">Free pilot</strong>
+        <p className="mt-1">
+          No card or payment is required. We will announce paid terms clearly before any future
+          billing begins.
+        </p>
+        <a
+          className="mt-3 inline-flex min-h-[44px] items-center underline underline-offset-4"
+          href={`mailto:${supportEmail}?subject=${encodeURIComponent(
+            "DriveMaster setup help"
+          )}`}
+        >
+          Need human setup help? Email the team
+        </a>
+      </div>
       {error && (
         <p className="text-rose-700" role="alert">
           {error}

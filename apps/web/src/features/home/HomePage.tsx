@@ -18,7 +18,18 @@ import {
 } from "lucide-react";
 import "./home.css";
 
+const supportEmail =
+  (import.meta.env["VITE_SUPPORT_EMAIL"] as string | undefined) ?? "support@drivemaster.ng";
+
 const questions = [
+  [
+    "Is the app free during the pilot?",
+    "Yes. The current pilot is free. It does not require a card or any payment to start. We will announce paid terms clearly before any billing begins."
+  ],
+  [
+    "When will I start paying?",
+    "Not now. We will confirm and explain any paid plans before they launch, and you will receive notice before you are asked to pay."
+  ],
   [
     "How does the app help me check fuel claims?",
     "Enter the mileage shown on the vehicle’s dashboard and record every fuel purchase. Mark whether you filled the tank completely. Between two full tanks, the app works out how much fuel the vehicle used. The owner sets the expected fuel use, with extra room for lessons and time spent with the engine running. High fuel use is marked for you to check. This does not mean the driver made a false claim."
@@ -120,16 +131,16 @@ export function HomePage({
               BUILT FOR NIGERIAN DRIVING SCHOOLS
             </div>
             <h1>
-              Know who has paid.
+              Track student fees and balances.
               <br />
-              Know who has trained.
+              Follow every lesson.
               <br />
-              <em>Know what training costs.</em>
+              <em>Check fuel against mileage—even offline.</em>
             </h1>
             <p className="hero-description">
-              Keep lessons, payments and fuel records together. See money still owed and what may
-              remain from each student’s fee after training costs. Save records even when the
-              internet goes off.
+              Built for Nigerian driving schools: know who has paid, who has trained and whether
+              vehicle fuel use needs review. Save work on your device and sync it when internet
+              returns.
             </p>
             <div className="hero-buttons">
               {authenticated ? (
@@ -138,33 +149,32 @@ export function HomePage({
                 </button>
               ) : (
                 <button className="home-button primary" onClick={onCreateAccount}>
-                  Create your school account <ArrowRight size={18} />
+                  Start Free Pilot <ArrowRight size={18} />
                 </button>
               )}
               <button className="home-text-link" onClick={onSignIn}>
-                {authenticated ? "Go to your dashboard" : "Already have an account? Sign in"}
+                {authenticated ? "Go to your dashboard" : "School Sign In"}
                 <ArrowUpRight size={16} />
               </button>
             </div>
             <div className="hero-reassurance">
               <span>
                 <Check size={15} />
-                Try the example without an account
+                Free pilot—no card required
               </span>
               <span>
                 <Check size={15} />
                 Save records even without internet
+              </span>
+              <span>
+                <Check size={15} />
+                Human setup help available
               </span>
             </div>
           </div>
           <div className="hero-product" aria-label="Illustrative product preview with sample data">
             <div className="preview-window">
               <div className="preview-toolbar">
-                <span className="preview-dots">
-                  <i />
-                  <i />
-                  <i />
-                </span>
                 <span>YOUR SCHOOL IN ONE VIEW</span>
                 <span className="preview-sample">EXAMPLE</span>
               </div>
@@ -472,27 +482,25 @@ export function HomePage({
                 </div>
               </div>
               <div className="home-fuel-comparison">
-                <div>
-                  <span>Fuel limit set by the owner</span>
-                  <strong>12 L / 100 km</strong>
+                <div className="home-fuel-comparison-head">
+                  <span>Benchmark</span>
+                  <span>Actual</span>
+                  <span>Variance</span>
                 </div>
-                <div className="home-fuel-bar limit" aria-hidden="true">
-                  <span />
+                <div className="home-fuel-comparison-row">
+                  <strong>12 L/100 km</strong>
+                  <strong>15 L/100 km</strong>
+                  <strong className="home-fuel-variance">+3 L/100 km</strong>
                 </div>
-                <div>
-                  <span>Fuel used from these records</span>
-                  <strong>15 L / 100 km</strong>
-                </div>
-                <div className="home-fuel-bar actual" aria-hidden="true">
-                  <span />
-                </div>
+                <div className="home-fuel-bar limit" aria-hidden="true"><span /></div>
+                <div className="home-fuel-bar actual" aria-hidden="true"><span /></div>
               </div>
               <div className="home-fuel-alert">
-                <span>PLEASE CHECK</span>
-                <strong>25% more fuel than the set limit</strong>
+                <span>REVIEW INDICATOR</span>
+                <strong>Usage is 25% above the benchmark</strong>
                 <p>
-                  15 extra litres for this distance. Check the refills, mileage and driving
-                  conditions before drawing a conclusion.
+                  Check refills, mileage readings and driving conditions. This is a prompt for
+                  review, not proof of misuse.
                 </p>
               </div>
               <figcaption>
@@ -670,12 +678,8 @@ export function HomePage({
               Start with the daily essentials. Your team can follow the same straightforward
               process, from registration to payment review.
             </p>
-            <button className="home-text-link" onClick={onSignIn}>
-              {cta}
-              <ArrowUpRight size={17} />
-            </button>
           </div>
-          <ul>
+          <ul className="focused-checklist">
             {[
               "A searchable student directory",
               "School fees and money still owed, in naira",
@@ -690,6 +694,48 @@ export function HomePage({
               </li>
             ))}
           </ul>
+        </section>
+        <section className="home-section home-container pilot-support" aria-labelledby="pilot-support-title">
+          <div className="pilot-card">
+            <p className="home-kicker">FREE PILOT</p>
+            <h2 id="pilot-support-title">Start free. No card. No surprises.</h2>
+            <p>
+              Explore DriveMaster with your real school workflow during the pilot. We will announce
+              paid plans clearly before charging, so you have time to decide.
+            </p>
+            <ul>
+              <li>
+                <Check size={18} />
+                No payment required to start
+              </li>
+              <li>
+                <Check size={18} />
+                No automatic transition to paid billing
+              </li>
+              <li>
+                <Check size={18} />
+                Advance notice before paid terms begin
+              </li>
+            </ul>
+          </div>
+          <div className="support-card">
+            <p className="home-kicker">HUMAN SETUP HELP</p>
+            <h2>We’ll help you get started.</h2>
+            <p>
+              Use the first-day checklist for a guided start, or prepare a request that explains
+              what you need help with. We want you to reach your first lesson quickly.
+            </p>
+            <a
+              className="home-button primary"
+              href={`mailto:${supportEmail}?subject=${encodeURIComponent(
+                "DriveMaster setup help"
+              )}&body=${encodeURIComponent(
+                "Hello DriveMaster team,\n\nI need help with:\n\nMy school name:\nMy phone number:\n"
+              )}`}
+            >
+              Request setup help <ArrowUpRight size={17} />
+            </a>
+          </div>
         </section>
         <section className="home-section home-container faq-section" id="questions">
           <div className="section-intro">
@@ -725,6 +771,9 @@ export function HomePage({
                 Students, payments, mileage and fuel claims.
                 <br />
                 Together, in one workspace.
+              </p>
+              <p className="final-pilot-note">
+                Free pilot · No card · Human setup help · Paid terms announced before billing
               </p>
             </div>
             <div>

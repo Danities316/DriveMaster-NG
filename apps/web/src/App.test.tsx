@@ -63,6 +63,13 @@ describe("App", () => {
     expect(screen.getByLabelText("Your full name")).toBeVisible();
     expect(screen.getByLabelText("Driving school name")).toBeVisible();
     expect(screen.getByRole("button", { name: "Create my school account" })).toBeVisible();
+    expect(screen.getByText(/free pilot—no card is required/i)).toBeVisible();
+    expect(screen.getByText(/we will announce paid terms before charging/i)).toBeVisible();
+    expect(screen.getByText(/No card or payment is required/i)).toBeVisible();
+    expect(screen.getByRole("link", { name: /Email the team/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("mailto:support@drivemaster.ng")
+    );
   });
 
   it("keeps a new owner outside the workspace until SMS verification succeeds", async () => {
@@ -124,7 +131,9 @@ describe("App", () => {
     );
     render(<App />);
     expect(
-      await screen.findByRole("heading", { name: /Know who has paid/ }, { timeout: 5000 })
+      await screen.findByRole("heading", { name: /Track student fees and balances/ }, {
+        timeout: 5000
+      })
     ).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: /School sign in/ })[0]!);
     expect(await screen.findByLabelText(/phone number/i)).toBeInTheDocument();

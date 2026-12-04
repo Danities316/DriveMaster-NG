@@ -588,7 +588,11 @@
   color: var(--brand-link);
 }
 .walkthrough-tabs span {
-  font-size: 12px;
+  width: 28px;
+  flex: 0 0 28px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
   color: var(--brand-link);
 }
 .walkthrough-tabs strong {
@@ -648,7 +652,8 @@
   color: var(--brand-link);
 }
 .workflow-field {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, auto);
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -661,6 +666,8 @@
   font-size: 13px;
   color: var(--brand-link);
   font-weight: 550;
+  text-align: right;
+  white-space: nowrap;
 }
 .workflow-balance {
   background: #ffffff;
@@ -725,18 +732,27 @@
   margin-top: 20px;
 }
 .home-fit ul {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   justify-content: center;
-  gap: 21px;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .home-fit li {
+  min-height: 92px;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 14px;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
   color: var(--brand-link);
   line-height: 1.6;
+  border: 1px solid var(--neutral-200);
+  border-radius: 10px;
+  padding: 18px;
+  background: #ffffff;
 }
 .home-fit li svg {
   flex-shrink: 0;
@@ -758,6 +774,21 @@
   border-bottom: 1px solid var(--neutral-200);
   padding: 0 0 17px;
   margin-bottom: 17px;
+}
+.faq-list {
+  border: 1px solid var(--neutral-200);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 8px 22px;
+  align-self: start;
+}
+.faq-list details {
+  margin: 0;
+  padding: 8px 0 12px;
+}
+.faq-list details:last-child {
+  border-bottom: 0;
+  padding-bottom: 8px;
 }
 .faq-list summary {
   cursor: pointer;
@@ -857,6 +888,58 @@
 .home-footer > span {
   font-size: 12px;
   color: var(--brand-link);
+}
+
+.pilot-support {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding-block: 20px 90px;
+}
+.pilot-card,
+.support-card {
+  border: 1px solid var(--neutral-200);
+  border-radius: 16px;
+  padding: 34px;
+}
+.pilot-card {
+  background: var(--brand-soft);
+}
+.support-card {
+  background: #ffffff;
+}
+.pilot-support h2 {
+  font-size: 31px;
+  line-height: 1.18;
+  letter-spacing: -1px;
+  margin: 12px 0;
+}
+.pilot-support p:not(.home-kicker) {
+  color: var(--brand-link);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.pilot-support ul {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+}
+.pilot-support li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--brand-link);
+  font-size: 13px;
+}
+.pilot-support li svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--brand-link);
+}
+.support-card .home-button {
+  margin-top: 22px;
 }
 .home-admin-link {
   display: inline-flex;
@@ -1128,6 +1211,32 @@
     gap: 16px;
     padding-block: 30px;
   }
+  .pilot-support {
+    grid-template-columns: 1fr;
+    padding-block: 10px 55px;
+  }
+  .pilot-card,
+  .support-card {
+    padding: 26px;
+  }
+  .pilot-support h2 {
+    font-size: 27px;
+  }
+  .home-fit ul {
+    grid-template-columns: 1fr;
+  }
+  .home-fit li {
+    min-height: 0;
+  }
+  .workflow-field {
+    grid-template-columns: 1fr;
+  }
+  .workflow-field strong {
+    text-align: left;
+  }
+  .faq-list {
+    padding-inline: 16px;
+  }
   .home-footer p {
     max-width: none;
     font-size: 12px;
@@ -1286,6 +1395,32 @@
   border-top: 1px solid var(--neutral-200);
   padding-top: 22px;
 }
+.home-fuel-comparison-head,
+.home-fuel-comparison-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.home-fuel-comparison-head {
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--brand-link);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.home-fuel-comparison-row strong {
+  font-size: 13px;
+  white-space: normal;
+}
+.home-fuel-variance {
+  color: #7d5a2c;
+  border: 1px solid #d8c39f;
+  background: #fffaf0;
+  border-radius: 999px;
+  padding: 7px 5px;
+}
 .home-fuel-comparison > div:not(.home-fuel-bar) {
   display: flex;
   justify-content: space-between;
@@ -1369,6 +1504,16 @@
   }
   .home-fuel-example {
     padding: 20px 16px;
+  }
+  .home-fuel-comparison-head,
+  .home-fuel-comparison-row {
+    gap: 5px;
+  }
+  .home-fuel-comparison-head {
+    font-size: 10px;
+  }
+  .home-fuel-comparison-row strong {
+    font-size: 11px;
   }
   .home-fuel-journey {
     padding: 14px 12px;
