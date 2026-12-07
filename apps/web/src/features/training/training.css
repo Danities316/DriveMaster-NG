@@ -1287,6 +1287,11 @@
   border-radius: 14px;
   background: linear-gradient(135deg, #ffffff, #ffffff);
 }
+.lesson-topic-card h4,
+.lesson-fuel-card h4 {
+  margin: 0;
+  color: var(--brand-link);
+}
 .lesson-topic-card label {
   display: grid;
   gap: 8px;
@@ -1297,6 +1302,55 @@
   margin: 0;
   color: var(--brand-link);
   font-size: 0.9rem;
+}
+.lesson-fuel-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--neutral-200);
+  border-radius: 14px;
+  background: #ffffff;
+}
+.lesson-fuel-card > p {
+  margin: 0;
+  color: var(--brand-link);
+  font-size: 0.9rem;
+}
+.lesson-fuel-card > label {
+  display: grid;
+  gap: 8px;
+  color: var(--brand-link);
+  font-weight: 700;
+}
+.lesson-fuel-card fieldset {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--neutral-200);
+  border-radius: 10px;
+}
+.lesson-workflow .workflow-review {
+  border-left: 4px solid var(--brand-link);
+}
+.lesson-workflow .workflow-review h4 {
+  margin: 0 0 10px;
+  color: var(--brand-link);
+}
+.lesson-workflow .workflow-review dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.lesson-workflow .workflow-review dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lesson-workflow .workflow-review dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 .lesson-student-changes {
   border: 1px solid var(--neutral-200);

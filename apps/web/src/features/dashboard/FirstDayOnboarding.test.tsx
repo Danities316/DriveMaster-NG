@@ -30,7 +30,8 @@ const callbacks = () => ({
   onSetup: vi.fn(),
   onAddStudent: vi.fn(),
   onRecordPayment: vi.fn(),
-  onTraining: vi.fn()
+  onTraining: vi.fn(),
+  onFleet: vi.fn()
 });
 const renderGuide = (options: Partial<React.ComponentProps<typeof FirstDayOnboarding>> = {}) => {
   const actions = callbacks();
@@ -53,7 +54,7 @@ beforeEach(async () => {
 
 it("gives a completely new owner one clear way to begin", async () => {
   const actions = renderGuide();
-  fireEvent.click(await screen.findByRole("button", { name: /Set up my school/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /Open school setup/ }));
   expect(actions.onSetup).toHaveBeenCalledOnce();
 });
 
@@ -67,9 +68,43 @@ it("uses the simpler first-lesson readiness order and does not offer booking thr
   });
   const actions = renderGuide();
   expect(await screen.findByRole("button", { name: /Add vehicle/ })).toBeVisible();
-  expect(screen.queryByRole("button", { name: /Book first lesson/ })).toBeNull();
+  expect(screen.getByText("2 of 5 essentials ready")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Add vehicle/ }));
-  expect(actions.onSetup).toHaveBeenCalledOnce();
+  expect(actions.onFleet).toHaveBeenCalledOnce();
+});
+
+it("takes the owner directly to the package form when a package is the next setup step", async () => {
+  await cache({
+    ...base,
+    instructors: [{ id: "i", name: "Instructor" }],
+    vehicles: [{ id: "v", plateNumber: "ABC-123" }]
+  });
+  const actions = renderGuide();
+  fireEvent.click(await screen.findByRole("button", { name: /Create package/ }));
+  expect(actions.onTraining).toHaveBeenCalledWith({
+    tab: "setup",
+    setupArea: "training",
+    setupTarget: "setup-packages"
+  });
+});
+
+it("opens the student package assignment when that is the next step", async () => {
+  await cache({
+    ...base,
+    packages: [
+      { id: "p", version: 1, data: { name: "Standard", price: "0.00", sessions: 26, minutes: 30 } }
+    ],
+    instructors: [{ id: "i", name: "Instructor" }],
+    vehicles: [{ id: "v", plateNumber: "ABC-123" }],
+    students: [{ id: "s", name: "Emeka", totalTuition: "0.00" }]
+  });
+  const actions = renderGuide({ studentCount: 1 });
+  fireEvent.click(await screen.findByRole("button", { name: /Assign package/ }));
+  expect(actions.onTraining).toHaveBeenCalledWith({
+    tab: "setup",
+    setupArea: "training",
+    setupTarget: "setup-enrollment"
+  });
 });
 
 it("offers the first booking only after the existing required records are ready", async () => {
@@ -112,7 +147,11 @@ it("offers the first booking only after the existing required records are ready"
   });
   const actions = renderGuide({ studentCount: 1 });
   fireEvent.click(await screen.findByRole("button", { name: /Book first lesson/ }));
-  expect(actions.onTraining).toHaveBeenCalledWith({ tab: "outings", filter: "today" });
+  expect(actions.onTraining).toHaveBeenCalledWith({
+    tab: "outings",
+    filter: "today",
+    book: true
+  });
   fireEvent.click(screen.getByText("Other actions"));
   expect(screen.getByRole("button", { name: "Record payment" })).toBeVisible();
 });
@@ -140,7 +179,7 @@ it("stays out of the way for operating schools and non-owners", async () => {
   const { rerender } = render(
     <FirstDayOnboarding user={user} studentCount={1} paymentCount={0} {...callbacks()} />
   );
-  expect(screen.queryByText("Launch your school")).toBeNull();
+  expect(screen.queryByText("Get ready to teach your first lesson")).toBeNull();
   rerender(
     <FirstDayOnboarding
       user={{ ...user, role: "RECEPTIONIST" }}
@@ -149,17 +188,21 @@ it("stays out of the way for operating schools and non-owners", async () => {
       {...callbacks()}
     />
   );
-  expect(screen.queryByText("Launch your school")).toBeNull();
+  expect(screen.queryByText("Get ready to teach your first lesson")).toBeNull();
 });
 
 it("keeps setup guidance after payments or multiple students when requirements are missing", async () => {
   await cache(base);
   const actions = renderGuide({ studentCount: 3, paymentCount: 5 });
   fireEvent.click(await screen.findByRole("button", { name: /Add instructor/ }));
-  expect(actions.onSetup).toHaveBeenCalledOnce();
+  expect(actions.onTraining).toHaveBeenCalledWith({
+    tab: "setup",
+    setupArea: "people",
+    setupTarget: "setup-accounts"
+  });
 });
 it("does not hide missing setup information just because money has been recorded", async () => {
   const actions = renderGuide({ studentCount: 8, paymentCount: 4 });
-  fireEvent.click(await screen.findByRole("button", { name: /Set up my school/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /Open school setup/ }));
   expect(actions.onSetup).toHaveBeenCalledOnce();
 });

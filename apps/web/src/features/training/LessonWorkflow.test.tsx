@@ -62,7 +62,7 @@ it("records the Emeka and Grace example with 32 km, separate lessons and 600 to 
   expect(screen.getAllByRole("status")[0]).toHaveTextContent("Distance driven: 32 km");
   expect(screen.getByLabelText("Notes (optional) — Emeka")).not.toBeRequired();
   expect(screen.getByLabelText("Different topic (optional) — Grace")).not.toBeRequired();
-  change("Was fuel bought during this trip?", "yes");
+  change("Did you buy fuel with the fuel money for this trip?", "yes");
   change("Amount spent (₦)", "2400");
   expect(screen.getAllByRole("status")[1]).toHaveTextContent("Money to return₦600.00");
   change("Fuel bought (litres)", "2.4");
@@ -89,7 +89,8 @@ it("finishes the common group lesson with one topic and the prefilled 30 minutes
   change("Actual finish time", local(new Date(+start + 3600000)));
   change("Ending mileage (km)", "125462");
   change("What did you teach today?", "Junctions, roundabouts and right of way");
-  expect(screen.getByText("Change time, topic or notes for one student")).toBeVisible();
+  change("Did you buy fuel with the fuel money for this trip?", "no");
+  expect(screen.getByText("Optional: change details for individual students")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Finish training" }));
   await waitFor(() => expect(save).toHaveBeenCalledOnce());
   expect(save).toHaveBeenCalledWith(
@@ -111,6 +112,27 @@ it("finishes the common group lesson with one topic and the prefilled 30 minutes
     })
   );
 });
+it("requires an explicit fuel answer before saving and explains the outstanding amount", () => {
+  const save = vi.fn();
+  render(<FinishOutingForm outing={example} name={exampleName} disabled={false} onSave={save} />);
+  change("Actual finish time", local(new Date(+start + 3600000)));
+  change("Ending mileage (km)", "125462");
+  change("What did you teach today?", "Junctions, roundabouts and right of way");
+
+  const fuelChoice = screen.getByLabelText("Did you buy fuel with the fuel money for this trip?");
+  expect(fuelChoice).toHaveValue("");
+  expect(screen.getByText("Choose yes or no")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Finish training" }));
+
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Choose whether fuel was bought during this trip."
+  );
+  expect(fuelChoice).toHaveFocus();
+  expect(save).not.toHaveBeenCalled();
+
+  fireEvent.change(fuelChoice, { target: { value: "no" } });
+  expect(screen.getByText(/₦3,000\.00 still to account for/)).toBeVisible();
+});
 it.each([
   ["3000", "Money to return₦0.00"],
   ["3500", "Fuel cost is ₦500.00 more than the fuel money given."],
@@ -120,10 +142,10 @@ it.each([
     <FinishOutingForm outing={example} name={exampleName} disabled={false} onSave={vi.fn()} />
   );
   drivingDetails();
-  change("Was fuel bought during this trip?", "yes");
+  change("Did you buy fuel with the fuel money for this trip?", "yes");
   change("Amount spent (₦)", amount);
   expect(screen.getAllByRole("status")[1]).toHaveTextContent(expected);
-  change("Was fuel bought during this trip?", "no");
+  change("Did you buy fuel with the fuel money for this trip?", "no");
   expect(screen.getAllByRole("status")[1]).toHaveTextContent("Money to return₦3,000.00");
 });
 it("rejects lower mileage and missing topics with focused field errors, but permits short lessons", async () => {
@@ -147,7 +169,7 @@ it("rejects lower mileage and missing topics with focused field errors, but perm
   fireEvent.input(topics, { target: { value: "Turning" } });
   change("Driving minutes — Emeka", "20");
   change("Driving minutes — Grace", "0");
-  change("Was fuel bought during this trip?", "no");
+  change("Did you buy fuel with the fuel money for this trip?", "no");
   fireEvent.click(screen.getByRole("button", { name: "Finish training" }));
   await waitFor(() =>
     expect(save).toHaveBeenCalledWith(
@@ -190,7 +212,7 @@ it("keeps the lesson form simple while saving the final lesson and fuel details 
   change("What did you teach today?", "Real-road driving practice");
   change("Different topic (optional) — Ada", "Braking");
   change("Different topic (optional) — Bola", "Turning");
-  change("Was fuel bought during this trip?", "yes");
+  change("Did you buy fuel with the fuel money for this trip?", "yes");
   change("Fuel bought (litres)", "3");
   change("Fuel receipt reference", "TEST-1");
   change("Fuel purchase time", local(new Date(+start + 600000)));

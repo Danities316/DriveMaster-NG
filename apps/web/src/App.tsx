@@ -445,6 +445,7 @@ export function App() {
             initialFilter={view.filter}
             initialBook={view.book}
             initialSetupArea={view.setupArea}
+            initialSetupTarget={view.setupTarget}
             onAddStudent={() => setView({ screen: "create" })}
             onVehicles={() => setView({ screen: "fleet" })}
           />

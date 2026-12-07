@@ -66,6 +66,7 @@ export function TrainingPage({
   initialFilter = "today",
   initialBook = false,
   initialSetupArea = "",
+  initialSetupTarget = "",
   onAddStudent,
   onVehicles
 }: {
@@ -76,6 +77,7 @@ export function TrainingPage({
   initialFilter?: TrainingView;
   initialBook?: boolean;
   initialSetupArea?: SetupArea | "";
+  initialSetupTarget?: string;
   onAddStudent?: () => void;
   onVehicles?: () => void;
 }) {
@@ -128,9 +130,13 @@ export function TrainingPage({
     const timer = window.setInterval(() => setScheduleNow(new Date()), 60000);
     return () => window.clearInterval(timer);
   }, []);
-  const [setupTarget, setSetupTarget] = useState(initialBook ? "book-outing" : "");
+  const [setupTarget, setSetupTarget] = useState(
+    initialSetupTarget || (initialBook ? "book-outing" : "")
+  );
   const [setupArea, setSetupArea] = useState<SetupArea | "">(initialSetupArea);
-  const [accountRole, setAccountRole] = useState("STUDENT");
+  const [accountRole, setAccountRole] = useState(
+    initialSetupTarget === "setup-accounts" ? "INSTRUCTOR" : "STUDENT"
+  );
   useEffect(() => {
     if (!setupTarget) return;
     const target = document.getElementById(setupTarget);

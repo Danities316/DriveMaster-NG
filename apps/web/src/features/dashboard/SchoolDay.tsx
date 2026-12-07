@@ -12,6 +12,7 @@ export type TrainingDestination = {
   filter?: TrainingView;
   book?: boolean;
   setupArea?: SetupArea;
+  setupTarget?: "setup-accounts" | "setup-packages" | "setup-enrollment";
 };
 export interface DashboardAttention {
   recordsNeedAttention: number;

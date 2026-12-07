@@ -193,11 +193,12 @@ export function StartOutingForm({ outing, name, disabled, onSave }: Props) {
 }
 
 export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
-  const [fuelBought, setFuelBought] = useState(false);
+  const [fuelBought, setFuelBought] = useState<"yes" | "no" | "">("");
   const [endMileage, setEndMileage] = useState("");
   const [spent, setSpent] = useState(outing.fuelIssued ?? "0");
   const [fieldError, setFieldError] = useState<{ name: string; message: string }>();
   const fuelErrorId = useId();
+  const fuelChoiceErrorId = useId();
   const distance =
     endMileage !== "" &&
     Number.isInteger(Number(endMileage)) &&
@@ -213,6 +214,8 @@ export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
   const members = outing.members.filter((m) => m.status === "DRIVING");
   const read = (f: FormData, key: string) => String(f.get(key) ?? "");
   const sharedTopic = () => (lessonTopic === OTHER_TOPIC ? otherTopic : lessonTopic).trim();
+  const lessonSummary =
+    sharedTopic() || (lessonTopic === OTHER_TOPIC ? "Describe the lesson" : "Choose a topic");
   function validate() {
     const form = formRef.current!;
     const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select");
@@ -229,13 +232,16 @@ export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
       field.setCustomValidity("");
       field.removeAttribute("aria-invalid");
       const student = members.find((m) => field.name === `minutes-${m.studentId}`);
+      if (field.name === "fuelBought") continue;
       if (!field.checkValidity()) {
         const message =
-          field.name === "odometer" && field.validity.rangeUnderflow
-            ? "Ending mileage cannot be lower than starting mileage."
-            : student
-              ? `Enter driving time for ${name(student.studentId)} as whole minutes from 0 to 180.`
-              : field.validationMessage;
+          field.name === "fuelBought"
+            ? "Choose whether fuel was bought during this trip."
+            : field.name === "odometer" && field.validity.rangeUnderflow
+              ? "Ending mileage cannot be lower than starting mileage."
+              : student
+                ? `Enter driving time for ${name(student.studentId)} as whole minutes from 0 to 180.`
+                : field.validationMessage;
         return fail(field.name, message);
       }
     }
@@ -261,7 +267,9 @@ export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
         "endedAt",
         `You entered ${minutes} driving minutes. The training trip must last at least that long. Check the finish time or driving minutes.`
       );
-    if (fuelBought) {
+    if (!fuelBought)
+      return fail("fuelBought", "Choose whether fuel was bought during this trip.");
+    if (fuelBought === "yes") {
       const fuelTime = Date.parse(read(f, "fuelDate"));
       if (fuelTime < start || fuelTime > end)
         return fail(
@@ -287,8 +295,8 @@ export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
       await onSave({
         endedAt: new Date(read(f, "endedAt")).toISOString(),
         odometer: Number(f.get("odometer")),
-        fuelSpent: fuelBought ? read(f, "fuelSpent") : "0.00",
-        ...(fuelBought
+        fuelSpent: fuelBought === "yes" ? read(f, "fuelSpent") : "0.00",
+        ...(fuelBought === "yes"
           ? {
               litres: read(f, "litres"),
               receiptReference: read(f, "receiptReference"),
@@ -334,7 +342,8 @@ export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
           {outing.startOdometer?.toLocaleString()} km.
         </p>
 
-        <div className="lesson-topic-card">
+        <section className="lesson-topic-card" aria-labelledby="finish-lesson-details">
+          <h4 id="finish-lesson-details">Lesson details</h4>
           <Input
             label="Actual finish time"
             name="endedAt"
@@ -393,10 +402,10 @@ export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
             This lesson will be used for everyone in the car. Keep the default 30 minutes unless a
             student did something different.
           </p>
-        </div>
+        </section>
 
         <details className="lesson-student-changes">
-          <summary>Change time, topic or notes for one student</summary>
+          <summary>Optional: change details for individual students</summary>
           <p>Open this only when a student did something different.</p>
           {members.map((m) => (
             <fieldset className="workflow-student" key={m.studentId}>
@@ -428,80 +437,133 @@ export function FinishOutingForm({ outing, name, disabled, onSave }: Props) {
           </p>
         </details>
 
-        <div className="workflow-total">
-          <span>Fuel money given</span>
-          <strong>{naira(outing.fuelIssued ?? "0")}</strong>
-        </div>
-        <label>
-          Was fuel bought during this trip?
-          <select
-            value={fuelBought ? "yes" : "no"}
-            onChange={(e) => setFuelBought(e.target.value === "yes")}
-          >
-            <option value="yes">Bought fuel</option>
-            <option value="no">No fuel bought</option>
-          </select>
-        </label>
-        <fieldset disabled={!fuelBought} hidden={!fuelBought}>
-          <Input
-            label="Amount spent (₦)"
-            name="fuelSpent"
-            onChange={setSpent}
-            type="number"
-            min="0.01"
-            max="9999999999.99"
-            step="0.01"
-            initial={outing.fuelIssued ?? "0"}
-          />
-          <FuelBalance given={outing.fuelIssued ?? "0"} spent={spent} />
-          <h4>Purchase details</h4>
-          <p>Use the actual fuel purchase details so the trip is easy to check later.</p>
-          <Input
-            label="Fuel bought (litres)"
-            name="litres"
-            type="number"
-            min="0.01"
-            max="999999.99"
-            step="0.01"
-          />
-          <Input label="Fuel receipt reference" name="receiptReference" />
-          <Input label="Fuel purchase time" name="fuelDate" type="datetime-local" />
-          <Input
-            label="Mileage when fuel was bought (km)"
-            name="fuelOdometer"
-            type="number"
-            min={outing.startOdometer ?? 0}
-            max={2147483647}
-            step="1"
-          />
+        <section className="lesson-fuel-card" aria-labelledby="finish-fuel-details">
+          <h4 id="finish-fuel-details">Fuel and money</h4>
+          <div className="workflow-total">
+            <span>Fuel money given</span>
+            <strong>{naira(outing.fuelIssued ?? "0")}</strong>
+          </div>
+          <p>Tell us whether you bought fuel using this money during the trip.</p>
           <label>
-            Did this purchase fill the tank completely?
+            Did you buy fuel with the fuel money for this trip?
             <select
-              name="fullTank"
-              defaultValue=""
+              name="fuelBought"
               required
-              aria-invalid={fieldError?.name === "fullTank" ? true : undefined}
-              aria-describedby={fieldError?.name === "fullTank" ? fuelErrorId : undefined}
-              onChange={() => setFieldError(undefined)}
+              value={fuelBought}
+              aria-invalid={fieldError?.name === "fuelBought" ? true : undefined}
+              aria-describedby={fieldError?.name === "fuelBought" ? fuelChoiceErrorId : undefined}
+              onChange={(event) => {
+                const value = event.target.value;
+                setFuelBought(value === "yes" || value === "no" ? value : "");
+                setFieldError(undefined);
+              }}
             >
-              <option value="">Choose</option>
-              <option value="yes">Yes, full tank</option>
-              <option value="no">No, partial fill</option>
+              <option value="">Choose an answer</option>
+              <option value="yes">Yes, fuel was bought</option>
+              <option value="no">No, fuel was not bought</option>
             </select>
-            {fieldError?.name === "fullTank" && (
-              <span id={fuelErrorId} className="fleet-error" role="alert">
-                Choose whether this purchase filled the tank completely.
+            {fieldError?.name === "fuelBought" && (
+              <span id={fuelChoiceErrorId} className="fleet-error" role="alert">
+                {fieldError.message}
               </span>
             )}
           </label>
-        </fieldset>
-        {!fuelBought && <FuelBalance given={outing.fuelIssued ?? "0"} spent="0" />}
-        {!fuelBought && (
-          <p>
-            No purchase will be added. The full issued amount remains to be accounted for by the
-            owner.
-          </p>
-        )}
+          {fuelBought === "yes" && (
+            <fieldset>
+              <Input
+                label="Amount spent (₦)"
+                name="fuelSpent"
+                onChange={setSpent}
+                type="number"
+                min="0.01"
+                max="9999999999.99"
+                step="0.01"
+                initial={outing.fuelIssued ?? "0"}
+              />
+              <FuelBalance given={outing.fuelIssued ?? "0"} spent={spent} />
+              <h4>Purchase details</h4>
+              <p>Use the actual fuel purchase details so the trip is easy to check later.</p>
+              <Input
+                label="Fuel bought (litres)"
+                name="litres"
+                type="number"
+                min="0.01"
+                max="999999.99"
+                step="0.01"
+              />
+              <Input label="Fuel receipt reference" name="receiptReference" />
+              <Input label="Fuel purchase time" name="fuelDate" type="datetime-local" />
+              <Input
+                label="Mileage when fuel was bought (km)"
+                name="fuelOdometer"
+                type="number"
+                min={outing.startOdometer ?? 0}
+                max={2147483647}
+                step="1"
+              />
+              <label>
+                Did this purchase fill the tank completely?
+                <select
+                  name="fullTank"
+                  defaultValue=""
+                  required
+                  aria-invalid={fieldError?.name === "fullTank" ? true : undefined}
+                  aria-describedby={fieldError?.name === "fullTank" ? fuelErrorId : undefined}
+                  onChange={() => setFieldError(undefined)}
+                >
+                  <option value="">Choose</option>
+                  <option value="yes">Yes, full tank</option>
+                  <option value="no">No, partial fill</option>
+                </select>
+                {fieldError?.name === "fullTank" && (
+                  <span id={fuelErrorId} className="fleet-error" role="alert">
+                    Choose whether this purchase filled the tank completely.
+                  </span>
+                )}
+              </label>
+            </fieldset>
+          )}
+          {fuelBought === "no" && (
+            <>
+              <FuelBalance given={outing.fuelIssued ?? "0"} spent="0" />
+              <p>
+                No fuel purchase will be recorded. The full amount given remains to be accounted
+                for; the owner records any money actually returned separately.
+              </p>
+            </>
+          )}
+        </section>
+        <section className="workflow-review" aria-label="Review before saving">
+          <h4>Before you save</h4>
+          <dl>
+            <div>
+              <dt>Students</dt>
+              <dd>{members.length} attending</dd>
+            </div>
+            <div>
+              <dt>Lesson</dt>
+              <dd>{lessonSummary}</dd>
+            </div>
+            <div>
+              <dt>Distance</dt>
+              <dd>
+                {distance === undefined
+                  ? "Enter ending mileage"
+                  : `${distance.toLocaleString("en-NG")} km`}
+              </dd>
+            </div>
+            <div>
+              <dt>Fuel</dt>
+              <dd>
+                {fuelBought === ""
+                  ? "Choose yes or no"
+                  : fuelBought === "yes"
+                    ? "Purchase details required below"
+                    : `No purchase · ${naira(outing.fuelIssued ?? "0")} still to account for`}
+              </dd>
+            </div>
+          </dl>
+        </section>
         {error && (
           <p className="fleet-error" role="alert">
             {error}

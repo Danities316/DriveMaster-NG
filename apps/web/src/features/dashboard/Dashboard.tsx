@@ -38,7 +38,8 @@ export function Dashboard({
   onStudent,
   onPayments,
   onSync,
-  onTraining
+  onTraining,
+  onFleet
 }: Props) {
   const [minute, setMinute] = useState(() => Date.now());
   const [search, setSearch] = useState("");
@@ -194,6 +195,7 @@ export function Dashboard({
           studentCount={data.students.length}
           paymentCount={data.paymentRows.length}
           onSetup={() => onTraining({ tab: "setup" })}
+          onFleet={onFleet}
           onAddStudent={onAdd}
           onRecordPayment={onStudents}
           onTraining={onTraining}

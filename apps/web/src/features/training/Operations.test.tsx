@@ -32,7 +32,7 @@ it("finishes a lesson without requiring hidden purchase fields when no fuel was 
   fireEvent.change(screen.getByLabelText("What did you teach today?"), {
     target: { value: "Steering, gears and road positioning" }
   });
-  fireEvent.change(screen.getByLabelText("Was fuel bought during this trip?"), {
+  fireEvent.change(screen.getByLabelText("Did you buy fuel with the fuel money for this trip?"), {
     target: { value: "no" }
   });
   fireEvent.click(screen.getByRole("button", { name: "Finish training" }));
