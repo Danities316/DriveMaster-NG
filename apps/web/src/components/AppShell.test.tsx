@@ -84,6 +84,30 @@ it("explains that work can still be saved while offline", async () => {
   expect(screen.getByRole("status")).toHaveTextContent("Offline · work can still be saved");
 });
 
+it("offers an optional home-screen install nudge on iPhone", () => {
+  const originalUserAgent = navigator.userAgent;
+  localStorage.removeItem("drivemaster:installPromptDismissed");
+  Object.defineProperty(navigator, "userAgent", {
+    configurable: true,
+    value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
+  });
+  try {
+    render(
+      <AppShell user={user} section="home" onNavigate={() => {}} onLogout={() => {}}>
+        <p>Content</p>
+      </AppShell>
+    );
+    expect(screen.getByText("Keep DriveMaster within reach")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Show install steps" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Maybe later" })).toBeVisible();
+  } finally {
+    Object.defineProperty(navigator, "userAgent", {
+      configurable: true,
+      value: originalUserAgent
+    });
+  }
+});
+
 it("uses the five plain owner destinations and routes every primary action", () => {
   const onNavigate = vi.fn();
   render(

@@ -1335,6 +1335,21 @@ summary {
   }
 }
 @media (max-width: 700px) {
+  .install-app-prompt {
+    width: calc(100% - 32px);
+    margin: 14px auto 0;
+    padding: 14px;
+  }
+  .install-app-prompt.install-app-help {
+    width: auto;
+    margin: 0 0 20px;
+  }
+  .install-app-actions {
+    align-items: stretch;
+  }
+  .install-app-actions button {
+    flex: 1 1 auto;
+  }
   .dm-sidebar {
     position: static;
     width: 100%;
@@ -1607,6 +1622,72 @@ summary {
 .brand-ng,
 .dm-sidebar .nav-active svg {
   color: var(--brand-primary);
+}
+.install-app-prompt {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: calc(100% - 72px);
+  max-width: 1530px;
+  margin: 20px auto 0;
+  padding: 18px;
+  border: 1px solid #a7f3d0;
+  border-radius: 14px;
+  background: #ecfdf5;
+}
+.install-app-prompt.install-app-help {
+  width: auto;
+  margin: 0 0 24px;
+}
+.install-app-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 12px;
+  color: #047857;
+  background: #d1fae5;
+}
+.install-app-copy {
+  min-width: 0;
+}
+.install-app-copy > strong {
+  color: #064e3b;
+}
+.install-app-copy > p {
+  margin: 5px 0 0;
+  color: #36534a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.install-app-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.install-app-actions button {
+  min-height: 42px;
+}
+.install-app-later {
+  padding: 8px 10px;
+  border: 0;
+  color: #36534a;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.install-app-copy .install-app-instructions {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.install-app-copy .install-app-error {
+  color: #9f1239;
 }
 :focus-visible {
   outline-color: var(--brand-link);

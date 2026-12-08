@@ -1,5 +1,6 @@
 import { ArrowRight, Car, RefreshCw, Settings } from "lucide-react";
 import type { AuthenticatedUser } from "@drivemaster/shared";
+import { InstallAppPrompt } from "./InstallAppPrompt";
 
 export function MorePage({
   user,
@@ -57,6 +58,7 @@ export function MorePage({
           </button>
         ))}
       </section>
+      <InstallAppPrompt mode="more" />
     </div>
   );
 }

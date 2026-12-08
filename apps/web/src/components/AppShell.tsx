@@ -14,6 +14,7 @@ import {
 import type { AuthenticatedUser } from "@drivemaster/shared";
 import { db } from "../db/db";
 import { getOrCreateDeviceId } from "../lib/device";
+import { InstallAppPrompt } from "./InstallAppPrompt";
 
 export type Section = "home" | "students" | "training" | "money" | "more";
 const items = [
@@ -174,6 +175,7 @@ export function AppShell({
           </div>
         </header>
         <main id="main-content" tabIndex={-1}>
+          {section === "home" && <InstallAppPrompt />}
           {children}
         </main>
       </div>
